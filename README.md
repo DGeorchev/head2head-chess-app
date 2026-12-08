@@ -31,7 +31,7 @@ Live games are kept in memory because they change constantly. When a game ends, 
 
 ## Running it locally
 
-You need Node.js 20 or newer.
+You need Node.js 22 or newer.
 
 Start the backend:
 
