@@ -4,6 +4,10 @@
 
 A real-time, two-player chess game that runs in the browser. You can get matched with a random opponent, invite a friend to a private room, or just watch someone else's game. Finished games are saved so you can look back at them later.
 
+**Live demo: https://head2head-chess-app.onrender.com**
+
+It runs on Render's free plan, so if nobody has visited for a while the first load can take up to a minute while it wakes up. To try it alone, enter a name, click "Create private room", and open the invite link in a second browser tab. If a friend is online at the same time, "Join matchmaking queue" pairs you with each other.
+
 I built it to learn how real-time apps actually work: keeping two browsers in sync, deciding what the server should trust, and handling the messy case where someone's connection drops in the middle of a game.
 
 ![A game in progress](docs/screenshot-game.png)
