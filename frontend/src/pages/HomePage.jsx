@@ -82,6 +82,10 @@ export default function HomePage({ socket, navigate }) {
           </div>
         </form>
         {message && <p className="message" role="status">{message}</p>}
+        <p className="muted hint">
+          Trying it alone? Create a private room, then open the invite link in a second browser tab
+          and join with another name.
+        </p>
       </section>
 
       {privateRoom && (

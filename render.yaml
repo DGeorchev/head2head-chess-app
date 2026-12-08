@@ -1,0 +1,8 @@
+# Render Blueprint: one Docker web service that serves both the API and the React app.
+services:
+  - type: web
+    name: head2head-chess
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

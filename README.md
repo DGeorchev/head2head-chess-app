@@ -59,6 +59,7 @@ Everything has a sensible default for local use. These are the backend settings 
 | --- | --- | --- |
 | `PORT` | `3000` | Port the server listens on |
 | `CLIENT_URL` | `http://localhost:5173` | Where the frontend is hosted, used to build invite links |
+| `STATIC_DIR` | `frontend/dist` | Built frontend for the server to serve. Only used if the folder exists |
 | `CORS_ORIGIN` | `*` | Which website is allowed to call the API. Set this to your real domain when you deploy |
 | `RECONNECT_GRACE_MS` | `30000` | How long a disconnected player has to come back |
 | `DB_PATH` | `backend/data/chess_games.db` | Where the SQLite file lives |
@@ -69,6 +70,29 @@ For example, `PORT=4000 npm start` on Mac or Linux, or `$env:PORT=4000; npm star
 
 The frontend looks for the server at port 3000 on the same host. To point it somewhere else, copy `frontend/.env.example` to `frontend/.env` and edit `VITE_SERVER_URL`.
 
+## Running it with Docker
+
+The included `Dockerfile` builds the frontend and runs everything as a single service, with the server also serving the web app:
+
+```bash
+docker build -t head2head-chess .
+docker run -p 3000:3000 head2head-chess
+```
+
+Then open http://localhost:3000. Finished games live in the container's SQLite file, so mount a volume at `/app/backend/data` if you want them to survive a restart.
+
+## Deploying to Render
+
+The repo includes a `render.yaml`, so deploying is mostly clicking:
+
+1. Push the repo to GitHub.
+2. In Render, choose New, then Blueprint, and pick this repository.
+3. Render builds the Docker image and gives you a public `onrender.com` address. Invite links use that address automatically.
+
+On Render's free plan the service goes to sleep after about 15 minutes without visitors, so the first load can take up to a minute. The free disk is also wiped whenever the service restarts, which means game history resets. Live games are not affected by sleeping while players are connected, but a restart ends them.
+
+If you try it alone, create a private room and open the invite link in a second browser tab.
+
 ## Tests
 
 ```bash
@@ -76,7 +100,7 @@ cd backend
 npm test
 ```
 
-There are 43 tests using Node's built-in test runner, so there is nothing extra to install. A few are unit tests for the small pieces (input validation, the rate limiter, room state). Most are integration tests that start the real server on a random port with a throwaway database and connect to it with real Socket.IO clients. They play out whole games: checkmate, promotion, resignation, draws, private rooms, dropped connections, forfeits, and malformed or abusive input.
+There are 46 tests using Node's built-in test runner, so there is nothing extra to install. A few are unit tests for the small pieces (input validation, the rate limiter, room state). Most are integration tests that start the real server on a random port with a throwaway database and connect to it with real Socket.IO clients. They play out whole games: checkmate, promotion, resignation, draws, private rooms, dropped connections, forfeits, and malformed or abusive input.
 
 ## Project layout
 

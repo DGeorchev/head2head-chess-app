@@ -84,3 +84,4 @@ tbody tr:hover { background: #f8fafc; }
 button:focus-visible, input:focus-visible, tbody tr:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .square:focus-visible { outline-offset: -4px; }
 tbody tr.active-row { background: #eff6ff; }
+.hint { margin-top: 18px; font-size: 15px; }

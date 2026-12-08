@@ -1,6 +1,8 @@
 'use strict';
 
 const express    = require('express');
+const fs         = require('fs');
+const path       = require('path');
 const http       = require('http');
 const { Server } = require('socket.io');
 
@@ -61,6 +63,18 @@ app.get('/api/games/:roomId', async (req, res) => {
     return internalError(res, err);
   }
 });
+
+// Serve the built React app when it exists (production / Docker). In local dev the
+// Vite server handles the frontend, so this is skipped.
+const serveFrontend = fs.existsSync(path.join(config.STATIC_DIR, 'index.html'));
+if (serveFrontend) {
+  app.use(express.static(config.STATIC_DIR, { index: false, maxAge: '1h' }));
+  // Client-side routes like /game/:id and /history must return the app shell.
+  app.get(/^\/(?!api\/|socket\.io\/|health$)/, (_req, res) => {
+    res.sendFile(path.join(config.STATIC_DIR, 'index.html'));
+  });
+  console.log(`[Server] Serving frontend from ${config.STATIC_DIR}`);
+}
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
 

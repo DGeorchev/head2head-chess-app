@@ -1,10 +1,16 @@
 'use strict';
 
+const path = require('path');
+
 // Central place for environment-driven settings.
 module.exports = {
   PORT: Number(process.env.PORT) || 3000,
   // Where the React app is served; used to build invite links.
-  CLIENT_URL: (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, ''),
+  // Render sets RENDER_EXTERNAL_URL automatically, so deploys need no extra config.
+  CLIENT_URL: (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173')
+    .replace(/\/+$/, ''),
+  // Built frontend to serve (one-service deployments). Ignored if the folder has no index.html.
+  STATIC_DIR: process.env.STATIC_DIR || path.join(__dirname, '..', '..', 'frontend', 'dist'),
   // Allowed browser origin for REST + Socket.IO. '*' is fine for local dev only.
   CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
   // Waiting (private) rooms nobody joined are purged after this long.

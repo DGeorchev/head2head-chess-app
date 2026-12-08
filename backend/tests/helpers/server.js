@@ -30,6 +30,8 @@ async function startServer(env = {}) {
       PORT: String(port),
       DB_PATH: path.join(dir, 'test.db'),
       RECONNECT_GRACE_MS: '1500',
+      // Hermetic: never pick up a locally built frontend unless a test asks for one.
+      STATIC_DIR: path.join(dir, 'no-frontend'),
       ...env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
