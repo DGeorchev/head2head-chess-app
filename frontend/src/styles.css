@@ -85,3 +85,4 @@ button:focus-visible, input:focus-visible, tbody tr:focus-visible { outline: 3px
 .square:focus-visible { outline-offset: -4px; }
 tbody tr.active-row { background: #eff6ff; }
 .hint { margin-top: 18px; font-size: 15px; }
+button:disabled { opacity: .5; cursor: not-allowed; }

@@ -6,18 +6,18 @@ import HomePage from './pages/HomePage';
 import JoinPrivatePage from './pages/JoinPrivatePage';
 import NotFoundPage from './pages/NotFoundPage';
 
-function renderPage({ route, socket, navigate }) {
+function renderPage({ route, socket, connected, navigate }) {
   const { name, param } = matchRoute(route);
 
   switch (name) {
     case '':
-      return <HomePage socket={socket} navigate={navigate} />;
+      return <HomePage socket={socket} connected={connected} navigate={navigate} />;
     case 'game':
       return param ? <GamePage key={param} socket={socket} roomId={param} mode="player" /> : <NotFoundPage navigate={navigate} />;
     case 'spectate':
       return param ? <GamePage key={`s-${param}`} socket={socket} roomId={param} mode="spectator" /> : <NotFoundPage navigate={navigate} />;
     case 'join':
-      return param ? <JoinPrivatePage socket={socket} roomId={param} navigate={navigate} /> : <NotFoundPage navigate={navigate} />;
+      return param ? <JoinPrivatePage socket={socket} connected={connected} roomId={param} navigate={navigate} /> : <NotFoundPage navigate={navigate} />;
     case 'history':
       return <HistoryPage />;
     default:
@@ -38,7 +38,7 @@ export default function App() {
           {connected ? 'WS connected' : 'WS disconnected'}
         </span>
       </header>
-      {renderPage({ route, socket, navigate })}
+      {renderPage({ route, socket, connected, navigate })}
     </>
   );
 }

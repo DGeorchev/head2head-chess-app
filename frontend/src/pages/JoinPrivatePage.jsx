@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { validatePlayerName } from '../config';
 import { rememberSeat } from '../lib/session';
 
-export default function JoinPrivatePage({ socket, roomId, navigate }) {
+export default function JoinPrivatePage({ socket, connected, roomId, navigate }) {
   const [playerId, setPlayerId] = useState('');
   const [message, setMessage] = useState('');
 
@@ -56,8 +56,11 @@ export default function JoinPrivatePage({ socket, roomId, navigate }) {
           />
         </label>
         <div className="actions">
-          <button type="submit">Join room</button>
+          <button type="submit" disabled={!connected}>Join room</button>
         </div>
+        {!connected && (
+          <p className="muted" role="status">Connecting to the server... this can take up to a minute if it was asleep.</p>
+        )}
         {message && <p className="message" role="status">{message}</p>}
       </form>
     </main>

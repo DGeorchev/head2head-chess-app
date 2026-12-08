@@ -4,7 +4,7 @@ import { validatePlayerName } from '../config';
 import { rememberSeat } from '../lib/session';
 import { copyToClipboard } from '../lib/utils';
 
-export default function HomePage({ socket, navigate }) {
+export default function HomePage({ socket, connected, navigate }) {
   const [playerId, setPlayerId] = useState('');
   const [message, setMessage] = useState('');
   const [privateRoom, setPrivateRoom] = useState(null);
@@ -75,12 +75,15 @@ export default function HomePage({ socket, navigate }) {
             />
           </label>
           <div className="actions">
-            <button type="submit">Join matchmaking queue</button>
-            <button type="button" className="secondary" onClick={(e) => submit(e, 'room:create_private')}>
+            <button type="submit" disabled={!connected}>Join matchmaking queue</button>
+            <button type="button" className="secondary" disabled={!connected} onClick={(e) => submit(e, 'room:create_private')}>
               Create private room
             </button>
           </div>
         </form>
+        {!connected && (
+          <p className="muted" role="status">Connecting to the server... this can take up to a minute if it was asleep.</p>
+        )}
         {message && <p className="message" role="status">{message}</p>}
         <p className="muted hint">
           Trying it alone? Create a private room, then open the invite link in a second browser tab
