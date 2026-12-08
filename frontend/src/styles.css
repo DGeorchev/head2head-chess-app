@@ -46,7 +46,7 @@ tbody tr:hover { background: #f8fafc; }
 .square.dark { background: #b58863; }
 .square.selected { outline: 6px solid #22c55e; outline-offset: -6px; }
 .square span { font-size: clamp(30px, 5.2vw, 62px); line-height: 1; transform: translateY(-2px); }
-.square .white-piece { color: #fffaf0; text-shadow: 0 1px 0 #ffffff, 0 0 2px #0f172a, 0 3px 5px rgba(15,23,42,.55); -webkit-text-stroke: 1px #233044; }
+.white-piece { color: #ffffff; -webkit-text-stroke: 1.5px #1f2937; text-shadow: 0 2px 3px rgba(15,23,42,.45); }
 .square .black-piece { color: #07111f; text-shadow: 0 1px 0 rgba(255,255,255,.18), 0 3px 5px rgba(15,23,42,.5); -webkit-text-stroke: .5px #020617; }
 .square small { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 900; opacity: .45; color: #111827; }
 .loading { min-height: 380px; display: grid; place-items: center; color: #6b7280; font-weight: 800; }
@@ -71,3 +71,16 @@ tbody tr:hover { background: #f8fafc; }
   .board { border-width: 6px; }
   .square small { display: none; }
 }
+
+/* promotion picker */
+.promotion-box { margin-top: 16px; padding: 14px; border-radius: 14px; background: #f0fdf4; border: 1px solid #86efac; }
+.promotion-options { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.promotion-options button { background: #334155; min-width: 56px; }
+.promotion-options button span { font-size: 34px; line-height: 1; }
+.promotion-options .secondary { align-self: center; }
+.moves { list-style: none; padding-left: 0; }
+
+/* keyboard focus + selected history row */
+button:focus-visible, input:focus-visible, tbody tr:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.square:focus-visible { outline-offset: -4px; }
+tbody tr.active-row { background: #eff6ff; }
