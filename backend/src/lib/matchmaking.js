@@ -3,23 +3,19 @@
 const { v4: uuidv4 } = require('uuid');
 const { rooms, createRoom, createPlayer, roomPublicState } = require('./roomState');
 const { armReconnectTimers } = require('./gameManager');
+const { isValidPlayerId, isValidRoomId } = require('./validation');
+const { CLIENT_URL } = require('../config');
+
+const INVALID_NAME_MSG =
+    'Invalid playerId. Only letters, numbers, hyphens, and underscores are allowed (2-20 chars).';
 
 // for waiting players
 const queue = [];
 
 
-//Validates a playerId to prevent XSS and injection.
-//Allows alphanumeric, hyphens, and underscores. 2-20 chars.
- 
-function isValidPlayerId(id) {
-    const regex = /^[a-zA-Z0-9_-]{2,20}$/;
-    return typeof id === 'string' && regex.test(id.trim());
-}
-
-
 function enqueue(socketId, playerId) {
     if (!isValidPlayerId(playerId)) {
-        return 'Invalid playerId. Only letters, numbers, hyphens, and underscores are allowed (2-20 chars).';
+        return INVALID_NAME_MSG;
     }
     if (queue.some((p) => p.socketId === socketId)) {
         return 'You are already in the queue.';
@@ -96,7 +92,7 @@ function tryMatchmaking(io) {
 
 function createPrivateRoom(socketId, playerId) {
     if (!isValidPlayerId(playerId)) {
-        return { error: 'Invalid playerId. Only letters, numbers, hyphens, and underscores are allowed (2-20 chars).' };
+        return { error: INVALID_NAME_MSG };
     }
 
     const roomId = uuidv4();
@@ -110,15 +106,15 @@ function createPrivateRoom(socketId, playerId) {
         roomId,
         color: 'w',
         token: room.white.token,
-        inviteLink: `http://localhost:3000/join/${roomId}`,
+        inviteLink: `${CLIENT_URL}/join/${roomId}`,
         room
     };
 }
 
 function joinPrivateRoom(socketId, playerId, roomId) {
-    if (!roomId) return { error: 'roomId is required.' };
+    if (!isValidRoomId(roomId)) return { error: 'roomId is required.' };
     if (!isValidPlayerId(playerId)) {
-        return { error: 'Invalid playerId. Only letters, numbers, hyphens, and underscores are allowed (2-20 chars).' };
+        return { error: INVALID_NAME_MSG };
     }
 
     const room = rooms.get(roomId);
@@ -128,6 +124,9 @@ function joinPrivateRoom(socketId, playerId, roomId) {
     }
     if (room.status !== 'waiting') {
         return { error: 'This game has already started or finished.' };
+    }
+    if (room.white?.socketId === socketId) {
+        return { error: 'You cannot join your own room.' };
     }
 
     room.black = createPlayer(socketId, playerId);

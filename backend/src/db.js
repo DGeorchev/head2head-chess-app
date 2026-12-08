@@ -1,9 +1,11 @@
 'use strict';
 
 const sqlite3 = require('sqlite3').verbose();
+const fs = require('fs');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, '..', 'data', 'chess_games.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'chess_games.db');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 const db = new sqlite3.Database(DB_PATH, (err) => {
   if (err) {
@@ -58,56 +60,56 @@ function initDb() {
   });
 }
 
-function saveGame(gameData) {
-  const { roomId, whiteId, blackId, outcome, reason, pgn, moveHistory, startedAt } = gameData;
-
+// Promise wrappers so multi-step writes can be awaited and rolled back cleanly.
+function run(sql, params = []) {
   return new Promise((resolve, reject) => {
-    db.serialize(() => {
-      db.run('BEGIN TRANSACTION');
-
-      db.run(
-        `INSERT INTO games (room_id, white_id, black_id, outcome, reason, pgn, move_count, started_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [roomId, whiteId, blackId, outcome, reason, pgn, moveHistory.length, startedAt],
-        function (err) {
-          if (err) {
-            db.run('ROLLBACK');
-            return reject(err);
-          }
-
-          const gameId = this.lastID;
-
-          if (!moveHistory || moveHistory.length === 0) {
-            db.run('COMMIT');
-            return resolve(gameId);
-          }
-
-          const stmt = db.prepare(
-            `INSERT INTO moves (game_id, ply, san, fen) VALUES (?, ?, ?, ?)`
-          );
-
-          moveHistory.forEach((move, index) => {
-            stmt.run([gameId, index + 1, move.san, move.fen], (err) => {
-              if (err) console.error('[DB] Move insert error:', err.message);
-            });
-          });
-
-          stmt.finalize((err) => {
-            if (err) {
-              db.run('ROLLBACK');
-              return reject(err);
-            }
-            db.run('COMMIT', (err) => {
-              if (err) return reject(err);
-              resolve(gameId);
-            });
-          });
-        }
-      );
+    db.run(sql, params, function onDone(err) {
+      if (err) return reject(err);
+      resolve({ lastID: this.lastID, changes: this.changes });
     });
   });
 }
 
+// A single connection shares one transaction state, so concurrent saveGame calls
+// would hit "cannot start a transaction within a transaction". Queue them.
+let writeQueue = Promise.resolve();
+
+function saveGame(gameData) {
+  const job = writeQueue.then(() => saveGameTransaction(gameData));
+  writeQueue = job.catch(() => {}); // keep the queue alive after a failure
+  return job;
+}
+
+async function saveGameTransaction(gameData) {
+  const { roomId, whiteId, blackId, outcome, reason, pgn, moveHistory = [], startedAt } = gameData;
+
+  await run('BEGIN IMMEDIATE');
+  try {
+    const { lastID: gameId } = await run(
+      `INSERT INTO games (room_id, white_id, black_id, outcome, reason, pgn, move_count, started_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [roomId, whiteId, blackId, outcome, reason, pgn, moveHistory.length, startedAt]
+    );
+
+    for (let i = 0; i < moveHistory.length; i += 1) {
+      const move = moveHistory[i];
+      await run(
+        'INSERT INTO moves (game_id, ply, san, fen) VALUES (?, ?, ?, ?)',
+        [gameId, i + 1, move.san, move.fen]
+      );
+    }
+
+    await run('COMMIT');
+    return gameId;
+  } catch (err) {
+    await run('ROLLBACK').catch(() => {}); // the original error is the useful one
+    throw err;
+  }
+}
+
+function closeDb() {
+  return new Promise((resolve) => db.close(() => resolve()));
+}
 
 function getGameByRoom(roomId) {
   return new Promise((resolve, reject) => {
@@ -146,4 +148,4 @@ function getRecentGames(limit = 20) {
   });
 }
 
-module.exports = { initDb, saveGame, getGameByRoom, getMovesForGame, getRecentGames };
+module.exports = { initDb, saveGame, getGameByRoom, getMovesForGame, getRecentGames, closeDb };

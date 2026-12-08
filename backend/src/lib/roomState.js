@@ -24,6 +24,7 @@ function createRoom(roomId) {
     spectators:  new Set(),
     status:      'waiting',
     moveHistory: [],
+    createdAt:   Date.now(),
     startedAt:   null,
     result:      null,
     resultMessage: null,

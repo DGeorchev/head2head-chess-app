@@ -2,6 +2,7 @@
 
 const { saveGame }                              = require('../db');
 const { rooms, getPlayerColor, roomPublicState } = require('./roomState');
+const { parseMove } = require('./validation');
 
 const RECONNECT_GRACE_MS = Number(process.env.RECONNECT_GRACE_MS) || 30000;
 const disconnectTimers = new Map();
@@ -49,6 +50,18 @@ function detectGameEnd(room) {
   return false;
 }
 
+const PGN_RESULT = { white: '1-0', black: '0-1', draw: '1/2-1/2' };
+
+function applyPgnHeaders(room) {
+  const chess = room.chess;
+  chess.setHeader('Event', 'Head 2 Head Chess');
+  chess.setHeader('Site', 'Online');
+  chess.setHeader('Date', (room.startedAt ?? new Date().toISOString()).slice(0, 10).replace(/-/g, '.'));
+  chess.setHeader('White', room.white?.playerId ?? '?');
+  chess.setHeader('Black', room.black?.playerId ?? '?');
+  chess.setHeader('Result', PGN_RESULT[room.result?.outcome] ?? '*');
+}
+
 async function finalizeGame(room) {
   room.status = 'finished';
 
@@ -85,6 +98,7 @@ async function endGame(io, room, result, message) {
   room.result = result;
   room.resultMessage = message ?? null;
   room.status = 'finished';
+  applyPgnHeaders(room);
 
   io.to(room.roomId).emit('game:over', {
     ...room.result,
@@ -200,18 +214,19 @@ async function handleMove(io, socket, roomId, move) {
   if (room.chess.turn() !== color) {
     return socket.emit('move:error', { message: 'It is not your turn.' });
   }
-  if (!move?.from || !move?.to) {
+  const parsed = parseMove(move);
+  if (!parsed) {
     return socket.emit('move:error', {
-      message: 'Invalid move payload. Expected { from, to, promotion? }.',
+      message: 'Invalid move payload. Expected { from, to, promotion? } with squares like "e2".',
     });
   }
 
   let result;
   try {
     result = room.chess.move({
-      from:      move.from,
-      to:        move.to,
-      promotion: move.promotion ?? 'q',
+      from:      parsed.from,
+      to:        parsed.to,
+      promotion: parsed.promotion ?? 'q',
     });
   } catch {
     result = null;
@@ -219,7 +234,7 @@ async function handleMove(io, socket, roomId, move) {
 
   if (!result) {
     return socket.emit('move:error', {
-      message: `Illegal move: ${move.from}-${move.to}.`,
+      message: `Illegal move: ${parsed.from}-${parsed.to}.`,
       fen:     room.chess.fen(),
     });
   }
@@ -321,7 +336,6 @@ function handleDisconnect(io, socketId) {
       console.log(`[Game] ${label} left waiting room ${room.roomId}`);
       io.to(room.roomId).emit('game:state', roomPublicState(room));
     }
-    break;
   }
 }
 
