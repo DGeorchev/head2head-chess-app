@@ -1,5 +1,7 @@
 # Head 2 Head Chess
 
+[![CI](https://github.com/DGeorchev/head2head-chess-app/actions/workflows/ci.yml/badge.svg)](https://github.com/DGeorchev/head2head-chess-app/actions/workflows/ci.yml)
+
 A real-time, two-player chess game that runs in the browser. You can get matched with a random opponent, invite a friend to a private room, or just watch someone else's game. Finished games are saved so you can look back at them later.
 
 I built it to learn how real-time apps actually work: keeping two browsers in sync, deciding what the server should trust, and handling the messy case where someone's connection drops in the middle of a game.
