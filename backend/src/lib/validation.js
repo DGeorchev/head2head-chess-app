@@ -12,7 +12,7 @@ function isValidRoomId(id) {
   return typeof id === 'string' && id.length > 0 && id.length <= 64;
 }
 
-/** Returns a clean { from, to, promotion? } or null if the payload is malformed. */
+// Returns a clean { from, to, promotion } object, or null if the payload is malformed.
 function parseMove(move) {
   if (!move || typeof move !== 'object') return null;
   const { from, to, promotion } = move;

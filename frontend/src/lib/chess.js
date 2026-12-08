@@ -1,11 +1,12 @@
-// Solid glyphs for both sides (colored via CSS); U+FE0E forces text, not emoji, rendering.
+// Solid glyphs for both sides (colored in CSS). The U+FE0E suffix stops browsers
+// from drawing them as emoji.
 const TEXT = '︎';
 export const PIECES = {
   p: `♟${TEXT}`, r: `♜${TEXT}`, n: `♞${TEXT}`,
   b: `♝${TEXT}`, q: `♛${TEXT}`, k: `♚${TEXT}`,
 };
 
-/** Glyph for a FEN piece letter of either case ('' for empty). */
+// Glyph for a FEN piece letter, either case ('' for an empty square)
 export function pieceGlyph(piece) {
   return piece ? PIECES[piece.toLowerCase()] : '';
 }
@@ -29,20 +30,20 @@ export function squareName(row, col) {
   return `${'abcdefgh'[col]}${8 - row}`;
 }
 
-/** Piece letter on a square ('' when empty), e.g. pieceAt(board, 'e2') -> 'P'. */
+// Piece letter on a square, e.g. pieceAt(board, 'e2') -> 'P'
 export function pieceAt(board, square) {
   const col = 'abcdefgh'.indexOf(square[0]);
   const row = 8 - Number(square[1]);
   return board[row]?.[col] ?? '';
 }
 
-/** 'w' | 'b' | null for a FEN piece letter. */
+// 'w', 'b', or null for an empty square
 export function pieceColor(piece) {
   if (!piece) return null;
   return piece === piece.toUpperCase() ? 'w' : 'b';
 }
 
-/** True when a pawn move from -> to lands on the last rank (needs promotion). */
+// True if a pawn moving from -> to reaches the last rank
 export function isPromotionMove(board, from, to) {
   const piece = pieceAt(board, from);
   if (piece.toLowerCase() !== 'p') return false;
@@ -50,7 +51,7 @@ export function isPromotionMove(board, from, to) {
   return (piece === 'P' && targetRank === '8') || (piece === 'p' && targetRank === '1');
 }
 
-/** Groups flat half-moves into numbered pairs: [{ number, white, black }]. */
+// Turns the flat move list into numbered pairs: [{ number, white, black }]
 export function groupMoves(moveHistory) {
   const rows = [];
   moveHistory.forEach((move, index) => {

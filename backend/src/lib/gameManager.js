@@ -196,7 +196,7 @@ function handleRejoin(io, socket, roomId, token) {
   console.log(`[Game] ${color === 'w' ? 'White' : 'Black'} rejoined room ${room.roomId}`);
 }
 
-//game actions
+// player actions
 async function handleMove(io, socket, roomId, move) {
   const room = rooms.get(roomId);
 

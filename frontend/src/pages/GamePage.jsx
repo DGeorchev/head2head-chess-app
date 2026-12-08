@@ -21,7 +21,7 @@ export default function GamePage({ socket, roomId, mode }) {
   const isSpectator = mode === 'spectator';
   const mySide = playerColor === 'w' ? 'white' : playerColor === 'b' ? 'black' : null;
 
-  // Socket subscriptions + (re)announce on every connect so refreshes and drops recover.
+  // Listen for game events, and on every (re)connect rejoin the room or spectate it.
   useEffect(() => {
     if (!socket) return undefined;
 
@@ -89,7 +89,7 @@ export default function GamePage({ socket, roomId, mode }) {
     };
   }, [socket, roomId, isSpectator]);
 
-  // REST snapshot as a fallback; ignored if a live socket update already arrived.
+  // Fetch the current state over REST as a fallback, unless a socket update already came in.
   useEffect(() => {
     const versionAtStart = stateVersion.current;
     const controller = new AbortController();
@@ -112,7 +112,7 @@ export default function GamePage({ socket, roomId, mode }) {
     return () => controller.abort();
   }, [roomId]);
 
-  // Tick once a second only while someone is inside the reconnect window.
+  // Only tick every second while a player is in the reconnect countdown.
   const whiteDown = state?.status === 'active' && state?.white && state.whiteConnected === false;
   const blackDown = state?.status === 'active' && state?.black && state.blackConnected === false;
   useEffect(() => {

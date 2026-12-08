@@ -20,7 +20,7 @@ function freePort() {
   });
 }
 
-/** Boots the real server on a random port with a throwaway SQLite file. */
+// Starts the real server on a random port with a temporary SQLite file.
 async function startServer(env = {}) {
   const port = await freePort();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chess-test-'));
@@ -30,7 +30,7 @@ async function startServer(env = {}) {
       PORT: String(port),
       DB_PATH: path.join(dir, 'test.db'),
       RECONNECT_GRACE_MS: '1500',
-      // Hermetic: never pick up a locally built frontend unless a test asks for one.
+      // Don't serve a locally built frontend unless a test asks for it.
       STATIC_DIR: path.join(dir, 'no-frontend'),
       ...env,
     },
@@ -90,7 +90,7 @@ async function startServer(env = {}) {
   };
 }
 
-/** Resolves with the next `event` payload, or rejects after `ms`. */
+// Resolves with the next `event` payload, or rejects after `ms`.
 function once(socket, event, ms = 4000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`timeout waiting for "${event}"`)), ms);
@@ -98,7 +98,7 @@ function once(socket, event, ms = 4000) {
   });
 }
 
-/** Resolves with the first `event` payload satisfying `predicate`. */
+// Resolves with the first `event` payload that passes `predicate`.
 function waitFor(socket, event, predicate, ms = 4000) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -115,7 +115,7 @@ function waitFor(socket, event, predicate, ms = 4000) {
   });
 }
 
-/** Two sockets join the queue; returns seats keyed by color. */
+// Two sockets join the queue; returns their seats keyed by color.
 async function match(server, nameA, nameB) {
   const a = await server.connect();
   const b = await server.connect();

@@ -30,13 +30,12 @@ function registerSocketHandlers(io) {
 
         attachRateLimit(socket);
 
-        // Rate-limit rejections surface here; tell the client instead of dropping silently.
+        // Rate-limit rejections end up here; let the client know.
         socket.on('error', (err) => {
             socket.emit('error', { message: err?.message || 'Request rejected.' });
         });
 
-        // Wrap every handler so a thrown error or rejected promise can never
-        // become an unhandled rejection / crash the process.
+        // Wrap every handler so an error or rejected promise can't crash the server.
         const on = (event, handler) => {
             socket.on(event, (...args) => {
                 const fail = (err) => {
@@ -52,7 +51,7 @@ function registerSocketHandlers(io) {
             });
         };
 
-        // for joining queue
+        // join the matchmaking queue
         on('queue:join', ({ playerId } = {}) => {
             const err = enqueue(socket.id, playerId);
             if (err) return socket.emit('error', { message: err });
@@ -63,7 +62,7 @@ function registerSocketHandlers(io) {
             tryMatchmaking(io);
         });
 
-        // create orivate room
+        // create a private room
         on('room:create_private', ({ playerId } = {}) => {
             const result = createPrivateRoom(socket.id, playerId);
 
@@ -71,7 +70,6 @@ function registerSocketHandlers(io) {
                 return socket.emit('error', { message: result.error });
             }
 
-            // host joins
             socket.join(result.roomId);
 
             socket.emit('room:private_created', {
@@ -82,7 +80,7 @@ function registerSocketHandlers(io) {
             });
         });
 
-        //join orivate room
+        // join a private room
         on('room:join_private', ({ roomId, playerId } = {}) => {
             const result = joinPrivateRoom(socket.id, playerId, roomId);
 
@@ -92,10 +90,9 @@ function registerSocketHandlers(io) {
 
             const { room, state } = result;
 
-            // second player joins private
             socket.join(roomId);
 
-            // tell black he has joined
+            // confirm the seat to the guest (black)
             socket.emit('game:joined', {
                 roomId,
                 color: 'b',
@@ -105,7 +102,7 @@ function registerSocketHandlers(io) {
                 state,
             });
 
-            // tell white-host that player black joined
+            // let the host (white) know the guest arrived
             if (room.white.socketId) {
                 io.to(room.white.socketId).emit('game:joined', {
                     roomId,
@@ -117,7 +114,7 @@ function registerSocketHandlers(io) {
                 });
             }
 
-            // tell both players game
+            // send the starting position to both players
             io.to(roomId).emit('game:state', state);
             armReconnectTimers(io, room);
         });
@@ -126,7 +123,7 @@ function registerSocketHandlers(io) {
             handleRejoin(io, socket, roomId, token);
         });
 
-        // join for spectator
+        // watch a game as a spectator
         on('spectate:join', ({ roomId } = {}) => {
             const room = isValidRoomId(roomId) ? rooms.get(roomId) : null;
             if (!room) {
@@ -145,27 +142,22 @@ function registerSocketHandlers(io) {
             console.log(`[Spectate] ${socket.id} watching room ${roomId}`);
         });
 
-        // game:move
         on('game:move', ({ roomId, move } = {}) => {
             handleMove(io, socket, roomId, move);
         });
 
-        //game:resign
         on('game:resign', ({ roomId } = {}) => {
             handleResign(io, socket, roomId);
         });
 
-        // game:offer_draw 
         on('game:offer_draw', ({ roomId } = {}) => {
             handleOfferDraw(io, socket, roomId);
         });
 
-        // game:accept_draw
         on('game:accept_draw', ({ roomId } = {}) => {
             handleAcceptDraw(io, socket, roomId);
         });
 
-        // disconnect 
         on('disconnect', (reason) => {
             console.log(`[WS] Disconnected: ${socket.id} (${reason})`);
             dequeue(socket.id);

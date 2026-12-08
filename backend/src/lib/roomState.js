@@ -14,7 +14,7 @@ function createPlayer(socketId, playerId) {
   };
 }
 
-// make rooms
+// create a room and register it
 function createRoom(roomId) {
   const room = {
     roomId,

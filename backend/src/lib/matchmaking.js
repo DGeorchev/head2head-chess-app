@@ -9,7 +9,7 @@ const { CLIENT_URL } = require('../config');
 const INVALID_NAME_MSG =
     'Invalid playerId. Only letters, numbers, hyphens, and underscores are allowed (2-20 chars).';
 
-// for waiting players
+// players waiting for an opponent
 const queue = [];
 
 

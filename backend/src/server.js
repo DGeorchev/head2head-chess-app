@@ -27,13 +27,13 @@ app.use((req, res, next) => {
   return next();
 });
 
-// Never leak internal error text to clients; log it server-side instead.
+// Log the real error, but don't send internal details to the client.
 function internalError(res, err) {
   console.error('[HTTP] Request failed:', err);
   res.status(500).json({ error: 'Internal server error.' });
 }
 
-// rest routes
+// REST routes
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', activeRooms: rooms.size });
 });
@@ -64,12 +64,12 @@ app.get('/api/games/:roomId', async (req, res) => {
   }
 });
 
-// Serve the built React app when it exists (production / Docker). In local dev the
-// Vite server handles the frontend, so this is skipped.
+// Serve the built React app if it exists (production and Docker).
+// In local dev the Vite server does this, so it is skipped.
 const serveFrontend = fs.existsSync(path.join(config.STATIC_DIR, 'index.html'));
 if (serveFrontend) {
   app.use(express.static(config.STATIC_DIR, { index: false, maxAge: '1h' }));
-  // Client-side routes like /game/:id and /history must return the app shell.
+  // Client-side routes like /game/:id and /history get the app's index.html.
   app.get(/^\/(?!api\/|socket\.io\/|health$)/, (_req, res) => {
     res.sendFile(path.join(config.STATIC_DIR, 'index.html'));
   });
@@ -78,10 +78,10 @@ if (serveFrontend) {
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
 
-// websocket handlers
+// WebSocket handlers
 registerSocketHandlers(io);
 
-// Purge private rooms nobody ever joined so they don't pile up in memory.
+// Remove private rooms that nobody joined so they don't pile up in memory.
 const sweeper = setInterval(() => {
   const cutoff = Date.now() - config.WAITING_ROOM_TTL_MS;
   for (const [roomId, room] of rooms) {
@@ -93,7 +93,7 @@ const sweeper = setInterval(() => {
 }, 60 * 1000);
 sweeper.unref();
 
-// boot
+// start the server
 (async () => {
   try {
     await initDb();
@@ -109,7 +109,7 @@ sweeper.unref();
   }
 })();
 
-// graceful shutdown: stop accepting connections, flush the DB, then exit
+// Shut down cleanly: close connections, close the DB, then exit
 let shuttingDown = false;
 async function shutdown(signal) {
   if (shuttingDown) return;

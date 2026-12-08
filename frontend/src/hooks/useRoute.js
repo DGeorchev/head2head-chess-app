@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/** Minimal History-API router. `navigate` is referentially stable. */
+// A tiny router built on the History API.
 export function useRoute() {
   const [route, setRoute] = useState(() => window.location.pathname);
 
@@ -18,7 +18,7 @@ export function useRoute() {
   return { route, navigate };
 }
 
-/** Splits '/game/abc/' into { name: 'game', param: 'abc' }. */
+// '/game/abc/' -> { name: 'game', param: 'abc' }
 export function matchRoute(route) {
   const [name = '', param = ''] = route.split('/').filter(Boolean);
   return { name, param };

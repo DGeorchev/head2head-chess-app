@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { SERVER_URL } from '../config';
 
-/** Owns the single Socket.IO connection for the app. `socket` is null until created. */
+// Creates the one Socket.IO connection the whole app shares.
 export function useSocket() {
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);

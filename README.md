@@ -159,7 +159,7 @@ Chess clocks and time controls, a move-by-move replay of finished games, legal-m
 
 ## Documentation
 
-The original project write-up, in Bulgarian, is in [Documentation.md](Documentation.md) and [FrontEnd_Documentation.md](FrontEnd_Documentation.md).
+The original project write-up, in Bulgarian, is in [docs/Documentation.bg.md](docs/Documentation.bg.md) and [docs/Frontend-Documentation.bg.md](docs/Frontend-Documentation.bg.md). It describes the first version, so the README above is the current reference.
 
 ## License
 

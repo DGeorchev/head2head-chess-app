@@ -7,5 +7,3 @@ docs
 backend/data/*.db*
 backend/tests
 README.md
-Documentation.md
-FrontEnd_Documentation.md

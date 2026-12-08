@@ -1,4 +1,4 @@
-// Per-tab seat info (color, token, ...) so a refresh can rejoin the same game.
+// Remembers your seat (color, token, ...) in this tab so a refresh can rejoin the game.
 
 const key = (roomId, field) => `room:${roomId}:${field}`;
 

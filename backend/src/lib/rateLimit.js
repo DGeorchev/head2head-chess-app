@@ -1,9 +1,7 @@
 'use strict';
 
-/**
- * Socket.IO middleware (socket.use) that drops events once a socket exceeds
- * `max` events per `windowMs`. Fixed-window counter: cheap and good enough here.
- */
+// Socket.IO middleware that rejects events once a socket sends more than `max`
+// of them within `windowMs`. A simple fixed window is enough here.
 function createRateLimiter({ max, windowMs }) {
   return function attach(socket) {
     let windowStart = Date.now();

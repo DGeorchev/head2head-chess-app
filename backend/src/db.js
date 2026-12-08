@@ -15,14 +15,14 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
   console.log('[DB] Connected to SQLite database at', DB_PATH);
 });
 
-//Enable wal mode for better concurrent read performance
+// WAL mode lets reads keep working while a write is happening
 db.run('PRAGMA journal_mode=WAL;');
 db.run('PRAGMA foreign_keys=ON;');
 
 function initDb() {
   return new Promise((resolve, reject) => {
     db.serialize(() => {
-      //games table: one row per completed game
+      // one row per finished game
       db.run(
         `CREATE TABLE IF NOT EXISTS games (
           id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +41,7 @@ function initDb() {
         }
       );
 
-      //Moves table: individual moves replay
+      // one row per move, so a game can be replayed
       db.run(
         `CREATE TABLE IF NOT EXISTS moves (
           id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,7 +60,7 @@ function initDb() {
   });
 }
 
-// Promise wrappers so multi-step writes can be awaited and rolled back cleanly.
+// Promise wrapper so the steps of a write can be awaited and rolled back.
 function run(sql, params = []) {
   return new Promise((resolve, reject) => {
     db.run(sql, params, function onDone(err) {
@@ -70,13 +70,13 @@ function run(sql, params = []) {
   });
 }
 
-// A single connection shares one transaction state, so concurrent saveGame calls
-// would hit "cannot start a transaction within a transaction". Queue them.
+// There is one connection, so two games saving at once would try to open a
+// transaction inside a transaction. Save them one after another instead.
 let writeQueue = Promise.resolve();
 
 function saveGame(gameData) {
   const job = writeQueue.then(() => saveGameTransaction(gameData));
-  writeQueue = job.catch(() => {}); // keep the queue alive after a failure
+  writeQueue = job.catch(() => {}); // a failed save must not block the next one
   return job;
 }
 
@@ -102,7 +102,7 @@ async function saveGameTransaction(gameData) {
     await run('COMMIT');
     return gameId;
   } catch (err) {
-    await run('ROLLBACK').catch(() => {}); // the original error is the useful one
+    await run('ROLLBACK').catch(() => {}); // keep the original error
     throw err;
   }
 }

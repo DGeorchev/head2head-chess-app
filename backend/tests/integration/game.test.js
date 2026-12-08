@@ -8,10 +8,8 @@ let server;
 test.before(async () => { server = await startServer(); });
 test.after(async () => { await server.stop(); });
 
-/**
- * Plays [socket, from, to, promotion?] moves from the start position, waiting for
- * `watcher` to see each one applied before sending the next.
- */
+// Plays [socket, from, to, promotion?] moves from the start position, waiting for
+// `watcher` to see each one applied before sending the next.
 async function play(roomId, watcher, moves) {
   for (let i = 0; i < moves.length; i += 1) {
     const [socket, from, to, promotion] = moves[i];

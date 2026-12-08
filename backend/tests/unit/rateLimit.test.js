@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createRateLimiter } = require('../../src/lib/rateLimit');
 
-/** Minimal stand-in for a Socket.IO socket: captures the middleware passed to use(). */
+// Bare-bones stand-in for a socket: just keeps the middleware passed to use().
 function fakeSocket() {
   const socket = { middleware: null, use(fn) { socket.middleware = fn; } };
   return socket;
