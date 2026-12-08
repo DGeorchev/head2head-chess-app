@@ -46,7 +46,7 @@ tbody tr:hover { background: #f8fafc; }
 .square.dark { background: #b58863; }
 .square.selected { outline: 6px solid #22c55e; outline-offset: -6px; }
 .square span { font-size: clamp(30px, 5.2vw, 62px); line-height: 1; transform: translateY(-2px); }
-.white-piece { color: #ffffff; -webkit-text-stroke: 1.5px #1f2937; text-shadow: 0 2px 3px rgba(15,23,42,.45); }
+.white-piece { color: #ffffff; -webkit-text-stroke: 2.5px #1f2937; paint-order: stroke fill; text-shadow: 0 2px 3px rgba(15,23,42,.45); }
 .square .black-piece { color: #07111f; text-shadow: 0 1px 0 rgba(255,255,255,.18), 0 3px 5px rgba(15,23,42,.5); -webkit-text-stroke: .5px #020617; }
 .square small { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 900; opacity: .45; color: #111827; }
 .loading { min-height: 380px; display: grid; place-items: center; color: #6b7280; font-weight: 800; }
